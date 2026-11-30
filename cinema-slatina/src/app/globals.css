@@ -1395,15 +1395,8 @@
       radial-gradient(circle at 60px 210px, rgba(255, 255, 255, 0.8) 1.5px, transparent 2.5px),
       radial-gradient(circle at 130px 95px, rgba(255, 255, 255, 0.7) 1.5px, transparent 2.5px);
     background-size: 240px 240px;
-    animation: tv-snow 16s linear infinite;
-  }
-  .tv-snow-near {
-    background-position: 70px 40px;
-    animation-duration: 10s;
-    opacity: 0.9;
-  }
-  .tv-snow-far {
-    opacity: 0.55;
+    animation: tv-snow 12s linear infinite;
+    opacity: 0.85;
   }
   @keyframes tv-snow {
     from { transform: translateY(0); }

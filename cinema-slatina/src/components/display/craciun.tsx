@@ -26,12 +26,11 @@ export function christmasLook(now: Date): ChristmasLook {
   return LOOKS[Math.floor(now.getTime() / 3_600_000) % LOOKS.length];
 }
 
-/** Ninsoarea: două straturi de fulgi care cad cu viteze diferite. */
+/** Ninsoarea: un singur strat de fulgi (cutiile sunt slabe și redau și trailerul). */
 function Snow() {
   return (
     <div className="tv-layer pointer-events-none z-30" aria-hidden="true">
-      <span className="tv-snow tv-snow-far" />
-      <span className="tv-snow tv-snow-near" />
+      <span className="tv-snow" />
     </div>
   );
 }
