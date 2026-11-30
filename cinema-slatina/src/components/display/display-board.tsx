@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { TvTrailer } from "@/components/display/tv-trailer";
 import { safeReload, watchFrozenScreen, watchNewVersion, registerTvBackup } from "@/components/display/safe-reload";
 import { HalloweenFrame, HalloweenSpiders } from "@/components/display/halloween";
+import { ChristmasFrame, ChristmasHanging, christmasHallTexture, christmasLook } from "@/components/display/craciun";
 import { syncTvClock, tvNow, tvNowMs, useTvClockOffset } from "@/components/display/tv-clock";
 import { addDays, cinemaDayOf, formatDayMonth, formatTime, formatWeekday, isToday } from "@/lib/dates";
 import { youtubeId } from "@/lib/format";
@@ -47,7 +48,7 @@ type Status = "upcoming" | "running" | "ended";
 /** Aranjamentul televizorului de sală: 1 bandă sus, 2 coloană, 3 trailer pe tot ecranul. */
 export type HallModel = 1 | 2 | 3;
 /** Tema de sezon a afișajului. */
-export type DisplayTheme = "halloween";
+export type DisplayTheme = "halloween" | "craciun";
 /** Încotro arată săgeata indicatorului. */
 export type Direction = "left" | "right";
 type Hall = { slug: string; name: string; colorHex: string };
@@ -139,7 +140,7 @@ export function DisplayBoard({
   quality?: number;
   /** Scrie pe ecran ce face playerul (diagnostic pe cutie). */
   debug?: boolean;
-  /** Tema de sezon (deocamdată doar „halloween”, de probă pe /halloween). */
+  /** Tema de sezon („halloween” sau „craciun”, vezi seasonTheme). */
   theme?: DisplayTheme;
 }) {
   const router = useRouter();
@@ -189,8 +190,15 @@ export function DisplayBoard({
   }
 
   return (
-    <div className={cn("tv-canva relative flex h-full w-full flex-col px-[1.4vw] py-[1.6vh]", theme === "halloween" && "tv-halloween")}>
+    <div
+      className={cn(
+        "tv-canva relative flex h-full w-full flex-col px-[1.4vw] py-[1.6vh]",
+        theme === "halloween" && "tv-halloween",
+        theme === "craciun" && `tv-craciun tv-craciun-${christmasLook(now)}`,
+      )}
+    >
       {theme === "halloween" ? <HalloweenSpiders /> : null}
+      {theme === "craciun" ? <ChristmasHanging look={christmasLook(now)} /> : null}
       <header className="grid grid-cols-[1fr_auto_1fr] items-center">
         <p className="poster-type text-[2.1vw] leading-none tracking-[0.04em]">
           <PosterText text={`${day.isTomorrow ? "PROGRAM MÂINE · " : ""}${dateLabel(dayDate)}`} />
@@ -602,9 +610,11 @@ type HallView = {
   theme?: DisplayTheme;
 };
 
-/** De Halloween, indicatorul sălii poartă tapetul cu dovleci, în culoarea sălii. */
-const hallTexture = (slug: string, theme?: DisplayTheme): CSSProperties =>
-  theme === "halloween" && (slug === "rosie" || slug === "albastra")
+/** Tapetul de sezon de pe indicatorul sălii, în culoarea sălii (de Halloween, cu dovleci). */
+const hallTexture = (slug: string, now: Date, theme?: DisplayTheme): CSSProperties =>
+  theme === "craciun"
+    ? christmasHallTexture(slug, christmasLook(now))
+    : theme === "halloween" && (slug === "rosie" || slug === "albastra")
     ? { backgroundImage: `url("/teme/halloween/sala-${slug}.webp")`, backgroundSize: "52vw 52vw", backgroundRepeat: "repeat" }
     : {};
 
@@ -843,6 +853,7 @@ function HallFullscreen({ hall, direction, featured, list, now, sound, quality, 
       <span className="tv-top-shade" aria-hidden="true" />
       <span className="tv-bottom-shade" aria-hidden="true" />
       {theme === "halloween" ? <HalloweenFrame /> : null}
+      {theme === "craciun" ? <ChristmasFrame look={christmasLook(now)} /> : null}
 
       <p
         className="poster-type absolute top-[3vh] text-[4.4vw] leading-none"
@@ -856,7 +867,7 @@ function HallFullscreen({ hall, direction, featured, list, now, sound, quality, 
         <div className="flex items-end justify-between gap-[2.5vw]" style={rowOf(direction)}>
           <div
             className="flex shrink-0 items-center gap-[1.6vw] rounded-[1.4vw] px-[2vw] py-[2vh] text-white shadow-[0_2vh_5vh_-1vh_rgba(0,0,0,0.8)]"
-            style={{ ...rowOf(direction), backgroundColor: hall.colorHex, ...hallTexture(hall.slug, theme) }}
+            style={{ ...rowOf(direction), backgroundColor: hall.colorHex, ...hallTexture(hall.slug, now, theme) }}
           >
             <Arrow direction={direction} height={9} />
             <h1 className="ticket text-[6vw] leading-none tracking-[0.12em]">{hall.name.toUpperCase()}</h1>

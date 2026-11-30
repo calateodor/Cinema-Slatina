@@ -3,20 +3,20 @@
 import type { DisplayTheme } from "@/components/display/display-board";
 
 /**
- * Până când stă tema de Halloween pe televizoare (ora României); `null` = fără
- * sfârșit. Trebuia să se oprească pe 2 noiembrie 2026, dar Teo a cerut în aceeași
- * zi să rămână: când vrea s-o scoată, aici se pune data.
+ * Până când stă tema de Crăciun pe televizoare (ora României); `null` = fără
+ * sfârșit. A înlocuit Halloweenul pe 30 noiembrie 2026, la cererea lui Teo;
+ * când vrea s-o scoată, aici se pune data.
  */
-const HALLOWEEN_UNTIL: Date | null = null;
+const CHRISTMAS_UNTIL: Date | null = null;
 
 /** Tema de sezon a televizoarelor din /afisaj, după dată. */
 export function seasonTheme(now: Date = new Date()): DisplayTheme | undefined {
-  return HALLOWEEN_UNTIL === null || now < HALLOWEEN_UNTIL ? "halloween" : undefined;
+  return CHRISTMAS_UNTIL === null || now < CHRISTMAS_UNTIL ? "craciun" : undefined;
 }
 
 /**
- * Tema de Halloween a afișajului: pe /afisaj cât e pornită (vezi
- * `seasonTheme`); pe /halloween se vede oricând, de probă.
+ * Tema de Halloween a afișajului (pe televizoare până pe 30 noiembrie 2026);
+ * pe /halloween se vede oricând, de probă.
  * Imaginile sunt pregătite din D:\Teo\Site Cinema\Halloween la mărimea
  * ecranului cutiilor, în public/teme/halloween (toate împreună sub 100 KB).
  * Tot ce se mișcă e doar `transform`, pe care îl face placa video.

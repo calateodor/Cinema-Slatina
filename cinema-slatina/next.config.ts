@@ -26,6 +26,23 @@ const nextConfig: NextConfig = {
         source: "/trailere/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      // Imaginile temelor de sezon: și ele nu se schimbă (o imagine nouă ia alt
+      // nume), deci cutiile le descarcă o singură dată, nu la fiecare oră.
+      {
+        source: "/teme/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      // Iconița și sigla: cu „max-age=0” televizoarele le cereau din nou la
+      // fiecare reîmprospătare a programului (o dată pe minut): ~6.000 de cereri
+      // în 7 ore, peste jumătate din tot traficul (30 nov. 2026). Acum o dată pe zi.
+      {
+        source: "/favicon.ico",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      },
+      {
+        source: "/brand/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      },
     ];
   },
   async redirects() {
