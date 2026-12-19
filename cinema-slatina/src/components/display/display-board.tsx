@@ -272,8 +272,10 @@ function toSlots(list: DisplayScreening[]): DisplayScreening[][] {
   return slots;
 }
 
-/** Cel mult atâtea filme pe sală încap pe un rând al casieriei. */
-const MAX_PER_HALL_ROW = 6;
+/** Cel mult atâtea filme pe sală încap pe un rând al casieriei (7 la „Crăciun la cinema”, 19–23 dec. 2026). */
+const MAX_PER_HALL_ROW = 7;
+/** De la atâtea filme pe rând, cardurile sunt înguste și scrisul de pe ele se micșorează. */
+const TIGHT_FROM = 7;
 
 /**
  * Câte un rând pe sală, filmele în ordinea orelor (5 cu 5 în săptămâna din
@@ -293,17 +295,18 @@ function CardGrid({ list, now, halls }: { list: DisplayScreening[]; now: Date; h
   if (hallRows) {
     // aceleași coloane pe ambele rânduri, ca filmele să stea unele sub altele
     const cols = Math.max(...hallRows.map((r) => r.length));
+    const tight = cols >= TIGHT_FROM;
     return (
       <div className="flex h-full flex-col gap-y-[4.5vh]">
         {hallRows.map((row) => (
           <ul
             key={row[0].id}
-            className="grid min-h-0 flex-1 gap-x-[1.4vw]"
+            className={cn("grid min-h-0 flex-1", tight ? "gap-x-[1vw]" : "gap-x-[1.4vw]")}
             style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
           >
             {row.map((x) => (
               <li key={x.id} className={cn("relative min-h-0", isLit(x, now) && "z-10")}>
-                <FilmCard screening={x} now={now} mid />
+                <FilmCard screening={x} now={now} mid tight={tight} />
               </li>
             ))}
           </ul>
@@ -379,12 +382,15 @@ function FilmCard({
   now,
   half = false,
   mid = false,
+  tight = false,
 }: {
   screening: DisplayScreening;
   now: Date;
   half?: boolean;
   /** Card de mărime medie (trei rânduri, program prelungit): fără spațiul rezervat imaginii. */
   mid?: boolean;
+  /** Card îngust (7 filme pe rând): ora, sala, titlul și timpul scrise mai mic, ca să nu se calce. */
+  tight?: boolean;
 }) {
   const status = statusOf(s, now);
   const running = status === "running";
@@ -398,7 +404,7 @@ function FilmCard({
       <span
         className={cn(
           "poster-type tv-tilt pointer-events-none absolute left-[0.4vw] z-20 leading-none",
-          half ? "-top-[2vh] text-[2.2vw]" : "-top-[2.4vh] text-[2.6vw]",
+          half || tight ? "-top-[2vh] text-[2.2vw]" : "-top-[2.4vh] text-[2.6vw]",
         )}
       >
         {formatTime(startOf(s))}
@@ -408,7 +414,7 @@ function FilmCard({
         <span
           className={cn(
             "poster-type tv-tilt pointer-events-none absolute -right-[0.5vw] z-20 leading-none",
-            half ? "-bottom-[1.6vh] text-[2.2vw]" : "-bottom-[2vh] text-[2.6vw]",
+            half || tight ? "-bottom-[1.6vh] text-[2.2vw]" : "-bottom-[2vh] text-[2.6vw]",
           )}
         >
           3D
@@ -431,7 +437,11 @@ function FilmCard({
           <span
             className={cn(
               "ticket absolute right-[0.6vw] top-[0.6vw] z-10 rounded-full leading-none tracking-[0.08em] text-white shadow-[0_0.3vh_1vh_rgba(0,0,0,0.5)]",
-              half || mid ? "px-[0.7vw] py-[0.4vh] text-[1.15vw]" : "px-[0.9vw] py-[0.5vh] text-[1.5vw]",
+              tight
+                ? "px-[0.5vw] py-[0.4vh] text-[0.85vw]"
+                : half || mid
+                  ? "px-[0.7vw] py-[0.4vh] text-[1.15vw]"
+                  : "px-[0.9vw] py-[0.5vh] text-[1.5vw]",
             )}
             style={{ backgroundColor: s.hall.colorHex }}
           >
@@ -450,19 +460,22 @@ function FilmCard({
                 "display text-white [overflow-wrap:anywhere]",
                 half
                   ? "line-clamp-1 text-[1.75vw] leading-[1.1]"
-                  : mid
+                  : tight
+                    ? "line-clamp-4 text-[1.5vw] leading-[1.08]"
+                    : mid
                     ? "line-clamp-2 text-[2vw] leading-[1.06]"
                     : "line-clamp-2 text-[2.3vw] leading-[1.08]",
               )}
             >
-              {s.movie.title}
+              {/* numărul de la final („Singur acasă 2”) nu rămâne singur pe rând */}
+              {s.movie.title.replace(/ (\d+)$/, "\u00a0$1")}
             </p>
             <div className="flex items-end justify-between gap-[0.8vw]">
-              <p className={cn("tv-muted min-w-0 leading-tight", half || mid ? "line-clamp-1 text-[1.15vw]" : "line-clamp-2 text-[1.45vw]")}>
+              <p className={cn("tv-muted min-w-0 leading-tight", tight ? "line-clamp-1 text-[0.95vw]" : half || mid ? "line-clamp-1 text-[1.15vw]" : "line-clamp-2 text-[1.45vw]")}>
                 {/* pe cardurile medii, înguste, doar dublat/subtitrat: restul ieșea tăiat („Dublat · …”) */}
                 {mid ? (s.isDubbed ? "Dublat" : "Subtitrat") : [s.isDubbed ? "Dublat" : "Subtitrat", firstGenre, `${runtimeOf(s)} min`].filter(Boolean).join(" · ")}
               </p>
-              <FilmStatus screening={s} status={status} soon={soon} now={now} small={half} />
+              <FilmStatus screening={s} status={status} soon={soon} now={now} small={half || tight} />
             </div>
           </div>
         </div>
@@ -879,7 +892,15 @@ function HallFullscreen({ hall, direction, featured, list, now, sound, quality, 
                 running={statusOf(featured, now) === "running"}
                 className={cn("text-[1.4vw]", direction === "left" && "justify-end")}
               />
-              <h2 className="display mt-[0.8vh] line-clamp-1 text-[3.6vw] leading-tight text-white">{featured.movie.title}</h2>
+              {/* titlurile lungi („Frumoasa și Bestia: Crăciunul fermecat”) se scriu mai mic, pe două rânduri, nu tăiate */}
+              <h2
+                className={cn(
+                  "display mt-[0.8vh] text-white",
+                  featured.movie.title.length > 24 ? "line-clamp-2 text-[2.6vw] leading-[1.1]" : "line-clamp-1 text-[3.6vw] leading-tight",
+                )}
+              >
+                {featured.movie.title}
+              </h2>
               <div className={cn("mt-[0.8vh] flex items-end gap-[1.6vw]", direction === "left" && "justify-end")}>
                 <p className="tv-muted text-[1.2vw]">{metaOf(featured)}</p>
                 <NowTime screening={featured} now={now} big="text-[3.6vw]" />
