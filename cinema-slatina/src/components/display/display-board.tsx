@@ -896,7 +896,7 @@ function HallFullscreen({ hall, direction, featured, list, now, sound, quality, 
               <h2
                 className={cn(
                   "display mt-[0.8vh] text-white",
-                  featured.movie.title.length > 24 ? "line-clamp-2 text-[2.6vw] leading-[1.1]" : "line-clamp-1 text-[3.6vw] leading-tight",
+                  featured.movie.title.length > 16 ? "line-clamp-2 text-[2.6vw] leading-[1.1]" : "line-clamp-1 text-[3.6vw] leading-tight",
                 )}
               >
                 {featured.movie.title}

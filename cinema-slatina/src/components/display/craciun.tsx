@@ -51,7 +51,9 @@ export function ChristmasHanging({ look }: { look: ChristmasLook }) {
 
 /** Pe televizoarele sălilor: ghirlanda sus și jos (iarna doar țurțurii sus, plus ninsoare). */
 export function ChristmasFrame({ look }: { look: ChristmasLook }) {
-  const garland: CSSProperties = { backgroundImage: `url("${DIR}/${look}-ghirlanda.webp")` };
+  // „-2”: varianta reparată a țurțurilor (prima avea găuri în zăpadă, la îmbinare)
+  const file = look === "iarna" ? "iarna-ghirlanda-2" : `${look}-ghirlanda`;
+  const garland: CSSProperties = { backgroundImage: `url("${DIR}/${file}.webp")` };
   return (
     <>
       {look === "iarna" ? <Snow /> : null}
