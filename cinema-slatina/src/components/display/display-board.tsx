@@ -293,19 +293,24 @@ function CardGrid({ list, now, halls }: { list: DisplayScreening[]; now: Date; h
   // și cu 4 + 4 filme: rândul de sus e Sala Roșie, cel de jos Sala Albastră, ca în Canva
   const hallRows = hallRowsOf(list, halls);
   if (hallRows) {
-    // aceleași coloane pe ambele rânduri, ca filmele să stea unele sub altele
+    // carduri la fel de late pe ambele rânduri; sala cu mai puține filme stă centrată (cerut de Teo)
     const cols = Math.max(...hallRows.map((r) => r.length));
     const tight = cols >= TIGHT_FROM;
+    const gap = tight ? 1 : 1.4;
     return (
       <div className="flex h-full flex-col gap-y-[4.5vh]">
         {hallRows.map((row) => (
           <ul
             key={row[0].id}
-            className={cn("grid min-h-0 flex-1", tight ? "gap-x-[1vw]" : "gap-x-[1.4vw]")}
-            style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+            className="flex min-h-0 flex-1 justify-center"
+            style={{ columnGap: `${gap}vw` }}
           >
             {row.map((x) => (
-              <li key={x.id} className={cn("relative min-h-0", isLit(x, now) && "z-10")}>
+              <li
+                key={x.id}
+                className={cn("relative min-h-0 shrink-0", isLit(x, now) && "z-10")}
+                style={{ width: `calc((100% - ${(cols - 1) * gap}vw) / ${cols})` }}
+              >
                 <FilmCard screening={x} now={now} mid tight={tight} />
               </li>
             ))}
