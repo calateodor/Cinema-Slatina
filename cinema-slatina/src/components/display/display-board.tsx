@@ -275,7 +275,7 @@ function toSlots(list: DisplayScreening[]): DisplayScreening[][] {
 /** Cel mult atâtea filme pe sală încap pe un rând al casieriei (7 la „Crăciun la cinema”, 19–23 dec. 2026). */
 const MAX_PER_HALL_ROW = 7;
 /** De la atâtea filme pe rând, cardurile sunt înguste și scrisul de pe ele se micșorează. */
-const TIGHT_FROM = 7;
+const TIGHT_FROM = 6;
 
 /**
  * Câte un rând pe sală, filmele în ordinea orelor (5 cu 5 în săptămâna din
@@ -901,7 +901,15 @@ function HallFullscreen({ hall, direction, featured, list, now, sound, quality, 
               >
                 {featured.movie.title}
               </h2>
-              <div className={cn("mt-[0.8vh] flex items-end gap-[1.6vw]", direction === "left" && "justify-end")}>
+              {/* de Crăciun, ghirlanda de jos trece pe aici: rândul stă pe fond închis, ca să se citească */}
+              <div
+                className={cn(
+                  "mt-[0.8vh] flex items-end gap-[1.6vw]",
+                  direction === "left" && "justify-end",
+                  theme === "craciun" && "w-fit rounded-[1vw] bg-[#101014] px-[1.2vw] py-[1vh]",
+                  theme === "craciun" && direction === "left" && "ml-auto",
+                )}
+              >
                 <p className="tv-muted text-[1.2vw]">{metaOf(featured)}</p>
                 <NowTime screening={featured} now={now} big="text-[3.6vw]" />
               </div>
@@ -912,7 +920,14 @@ function HallFullscreen({ hall, direction, featured, list, now, sound, quality, 
         {upcoming.length ? (
           // filmele rămân în ordinea orelor; doar rândul se aliniază pe partea săgeții
           <ul className={cn("mt-[2.5vh] flex items-center gap-[1.2vw]", direction === "right" && "justify-end")}>
-            <li className="ticket tv-muted text-[1.1vw] tracking-[0.22em]">URMEAZĂ</li>
+            <li
+              className={cn(
+                "ticket tv-muted text-[1.1vw] tracking-[0.22em]",
+                theme === "craciun" && "rounded-full bg-[#101014] px-[1.2vw] py-[0.9vh]",
+              )}
+            >
+              URMEAZĂ
+            </li>
             {upcoming.map((s) => (
               <li
                 key={s.id}
